@@ -22,7 +22,7 @@ Vulnerabilities with `line_number` but no valid `code_snippet` now have their co
 
 ```bash
 # API check
-curl -sk https://app.0xapogee.com/api/v1/vulnerabilities/5bd16f06-1d70-401d-905d-c6876504509c \
+curl -s https://app.0xapogee.com/api/v1/vulnerabilities/5bd16f06-1d70-401d-905d-c6876504509c \
   -H "Authorization: Bearer $TOKEN" | jq '.code_snippet'
 # Should return a non-null string with line numbers and arrow marker
 ```

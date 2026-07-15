@@ -33,7 +33,7 @@ Failed scans now include an `error_message` field in the API response:
 
 ```bash
 # Check error message via API
-curl -sk https://app.0xapogee.com/api/v1/scans/{scan_id} \
+curl -s https://app.0xapogee.com/api/v1/scans/{scan_id} \
   -H "Authorization: Bearer $TOKEN" | jq '{status, error_message}'
 ```
 
@@ -384,12 +384,12 @@ kubectl logs -n tool-integration-prod job/scan-trident-<scan_id> | grep -E "fail
 
 ```bash
 # 1. Retrieve the scan result and confirm empty findings with no error.
-curl -sk https://app.0xapogee.com/api/v1/scans/<scan_id> \
+curl -s https://app.0xapogee.com/api/v1/scans/<scan_id> \
   -H "Authorization: Bearer $TOKEN" | jq '{status, error_message, critical_count, high_count, medium_count, low_count}'
 # Expected pattern: status=completed, error_message=null, all counts=0
 
 # 2. Retrieve the contract and confirm it has OZ imports.
-curl -sk https://app.0xapogee.com/api/v1/contracts/<contract_id> \
+curl -s https://app.0xapogee.com/api/v1/contracts/<contract_id> \
   -H "Authorization: Bearer $TOKEN" | jq '.framework'
 # If framework=foundry, check source files for @openzeppelin/contracts/ imports.
 
@@ -845,7 +845,7 @@ kubectl get events -n tool-integration-prod \
   | grep -E "scan-mythril-<scan-id-prefix>|OOMKill"
 
 # Confirm scan status and missing error_message via API
-curl -sk https://app.0xapogee.com/api/v1/scans/<scan_id> \
+curl -s https://app.0xapogee.com/api/v1/scans/<scan_id> \
   -H "Authorization: Bearer $TOKEN" | jq '{status, error_message}'
 # Expected: {"status": "failed", "error_message": null}
 

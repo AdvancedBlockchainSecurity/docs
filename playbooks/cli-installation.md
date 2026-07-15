@@ -438,7 +438,7 @@ contract Test {
 | "API key invalid" | Wrong or expired key | Generate new API key |
 | "Permission denied" | File permissions | Use `sudo` or `pipx` |
 | "Python version error" | Python < 3.8 | Upgrade Python |
-| "SSL certificate error" | Certificate issue | Update certificates or use `--insecure` |
+| "SSL certificate error" | Outdated local CA bundle, or a TLS-intercepting proxy | Update your system CA certificates (e.g. `pip install --upgrade certifi`). If you are behind a corporate TLS-inspecting proxy, trust its CA locally (`REQUESTS_CA_BUNDLE=/path/to/ca.pem`). **Never disable certificate verification** — Apogee endpoints present a publicly-trusted certificate, so a verification failure means the connection is being intercepted. |
 | "Rate limit exceeded" | Too many requests | Wait or use `--retry` |
 | "Scan timeout" | Large project | Increase `--timeout` |
 

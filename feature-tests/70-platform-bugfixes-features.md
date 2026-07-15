@@ -294,7 +294,7 @@ SELECT id, '$HASHED', '10.244.0.1', true, NOW(), NOW() + INTERVAL '4 hours', NOW
 FROM users WHERE email = 'jasonbrailowbizop@mail.com';"
 
 # 3. Test (pass raw token in header)
-curl -sk 'https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit' \
+curl -s 'https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit' \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Admin-Session: $RAW_TOKEN"
 ```

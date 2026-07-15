@@ -126,11 +126,11 @@ See [Local Deployment Workflow](../workflows/local-deployment-workflow.md) for d
 
 ```bash
 # API health
-curl -sk https://app.0xapogee.com/api/v1/health/live
+curl -s https://app.0xapogee.com/api/v1/health/live
 # Expected: {"status":"healthy","service":"Apogee API Service","version":"X.Y.Z"}
 
 # API ready (includes DB, Redis checks)
-curl -sk https://app.0xapogee.com/api/v1/health/ready
+curl -s https://app.0xapogee.com/api/v1/health/ready
 # Expected: {"ready":true,"checks":{"database":true,"service":true,"encryption":true}}
 ```
 
@@ -147,7 +147,7 @@ kubectl get deployment ${SERVICE} -n ${SERVICE}-local \
   -o jsonpath='{.spec.template.spec.containers[0].image}'
 
 # Test the specific feature you changed
-curl -sk https://app.0xapogee.com/api/v1/<your-endpoint>
+curl -s https://app.0xapogee.com/api/v1/<your-endpoint>
 ```
 
 See [Smoke Test Standards](../standards/smoke-test.md) for the full smoke test procedure.
@@ -155,7 +155,7 @@ See [Smoke Test Standards](../standards/smoke-test.md) for the full smoke test p
 ### 2.3 Security Headers
 
 ```bash
-curl -sk -I https://app.0xapogee.com/api/v1/health/live | grep -E "strict-transport|x-frame|x-content|content-security"
+curl -s -I https://app.0xapogee.com/api/v1/health/live | grep -E "strict-transport|x-frame|x-content|content-security"
 ```
 
 ### 2.4 Acceptance Criteria

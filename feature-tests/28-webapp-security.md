@@ -30,7 +30,7 @@ Test guide for web application security features including security headers, COR
 
 | Step | Action | Expected Result | Status |
 |------|--------|-----------------|--------|
-| 1 | `curl -skI https://app.0xapogee.com/api/v1/health/ready` | Response includes security headers | [ ] |
+| 1 | `curl -sI https://app.0xapogee.com/api/v1/health/ready` | Response includes security headers | [ ] |
 | 2 | Check X-Content-Type-Options | `nosniff` | [ ] |
 | 3 | Check X-Frame-Options | `DENY` | [ ] |
 | 4 | Check X-XSS-Protection | `1; mode=block` | [ ] |
@@ -64,7 +64,7 @@ Test guide for web application security features including security headers, COR
 | 5 | Send OPTIONS preflight for DELETE | Allowed | [ ] |
 
 ```bash
-curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
+curl -s -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
   -H "Origin: https://app.0xapogee.com" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: Authorization,Content-Type" \
@@ -91,7 +91,7 @@ curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
 | 2 | Verify single CORS header set | `Access-Control-Allow-Origin` appears exactly once | [ ] |
 
 ```bash
-curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
+curl -s -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
   -H "Origin: https://app.0xapogee.com" \
   -H "Access-Control-Request-Method: POST" \
   -D - -o /dev/null 2>&1 | grep -i "access-control"
@@ -326,7 +326,7 @@ echo ""
 
 # Test 1: API Security Headers
 echo "1. Testing API Security Headers..."
-HEADERS=$(curl -skI https://app.0xapogee.com/api/v1/health/ready)
+HEADERS=$(curl -sI https://app.0xapogee.com/api/v1/health/ready)
 echo "$HEADERS" | grep -q "x-content-type-options: nosniff" && echo "   ✓ X-Content-Type-Options" || echo "   ✗ X-Content-Type-Options MISSING"
 echo "$HEADERS" | grep -q "x-frame-options: DENY" && echo "   ✓ X-Frame-Options" || echo "   ✗ X-Frame-Options MISSING"
 echo "$HEADERS" | grep -q "x-xss-protection: 1; mode=block" && echo "   ✓ X-XSS-Protection" || echo "   ✗ X-XSS-Protection MISSING"
@@ -351,7 +351,7 @@ echo ""
 
 # Test 2: CORS Configuration (FastAPI-only since v0.29.4)
 echo "2. Testing CORS Configuration..."
-CORS=$(curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
+CORS=$(curl -s -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
   -H "Origin: https://app.0xapogee.com" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: Authorization,Content-Type" \
@@ -396,10 +396,10 @@ echo "=== Security Tests Complete ==="
 
 ```bash
 # Test security headers
-curl -skI https://app.0xapogee.com/api/v1/health/ready
+curl -sI https://app.0xapogee.com/api/v1/health/ready
 
 # Test CORS preflight (FastAPI-only since v0.29.4, max-age=3600)
-curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
+curl -s -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
   -H "Origin: https://app.0xapogee.com" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: Authorization,Content-Type" \
@@ -407,19 +407,19 @@ curl -sk -X OPTIONS https://app.0xapogee.com/api/v1/contracts \
 
 # Test request size limit (15MB > 10MB limit)
 dd if=/dev/zero of=/tmp/large.bin bs=1M count=15 2>/dev/null && \
-curl -sk -X POST https://app.0xapogee.com/api/v1/upload \
+curl -s -X POST https://app.0xapogee.com/api/v1/upload \
   -H "Content-Type: application/octet-stream" \
   --data-binary @/tmp/large.bin -w "\nHTTP: %{http_code}" && \
 rm /tmp/large.bin
 
 # Test rate limiting - verify X-RateLimit headers present
-curl -sk -v https://app.0xapogee.com/api/v1/health/ready 2>&1 | grep -i "x-ratelimit"
+curl -s -v https://app.0xapogee.com/api/v1/health/ready 2>&1 | grep -i "x-ratelimit"
 
 # Test error handling
-curl -sk https://app.0xapogee.com/api/v1/nonexistent | jq .
+curl -s https://app.0xapogee.com/api/v1/nonexistent | jq .
 
 # Test auth failure
-curl -sk https://app.0xapogee.com/api/v1/users/me -H "Authorization: Bearer invalid" | jq .
+curl -s https://app.0xapogee.com/api/v1/users/me -H "Authorization: Bearer invalid" | jq .
 ```
 
 ---

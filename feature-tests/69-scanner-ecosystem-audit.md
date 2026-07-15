@@ -112,14 +112,14 @@ After initial testing, a clean-slate procedure was executed for RustDefend to re
 
 ```bash
 # Health check
-curl -sk https://app.0xapogee.com/api/v1/health/ready
+curl -s https://app.0xapogee.com/api/v1/health/ready
 
 # Scanner count and deprecated check
-curl -sk https://app.0xapogee.com/api/v1/scanners | jq '.scanners | length'
-curl -sk https://app.0xapogee.com/api/v1/scanners | jq '[.scanners[].id] | sort'
+curl -s https://app.0xapogee.com/api/v1/scanners | jq '.scanners | length'
+curl -s https://app.0xapogee.com/api/v1/scanners | jq '[.scanners[].id] | sort'
 
 # RustDefend URL
-curl -sk https://app.0xapogee.com/api/v1/scanners | jq '.scanners[] | select(.id=="rustdefend") | .github_url'
+curl -s https://app.0xapogee.com/api/v1/scanners | jq '.scanners[] | select(.id=="rustdefend") | .github_url'
 
 # ConfigMap verification
 kubectl get configmap scanner-images -n orchestration-local -o yaml
