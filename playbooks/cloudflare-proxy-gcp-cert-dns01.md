@@ -80,15 +80,33 @@ dig CNAME _acme-challenge.admin.0xapogee.com
 
 If the CNAMEs are missing or proxied (orange cloud), proceed to Section 3.
 
-### Step 4: Test the origin directly
+### Step 4: Test the origin certificate directly
+
+This step diagnoses whether the origin (GKE load balancer) is serving a **valid** certificate,
+which is what Cloudflare requires in Full (strict) mode. Resolve the hostname to the load-balancer
+IP so the request reaches the origin instead of Cloudflare's edge, and keep certificate
+verification **on** — verification is the signal this test exists to measure:
 
 ```bash
-# Bypass Cloudflare and test the GKE load balancer directly
-curl -k --resolve app.0xapogee.com:443:34.149.16.104 \
+# Resolve to the GKE load balancer so the request reaches the origin, not Cloudflare's edge.
+# Certificate verification stays ENABLED — a TLS failure here IS the diagnostic result.
+# LB IP is the global static address documented in docs/gcp/networking.md.
+curl -sS --resolve "app.0xapogee.com:443:34.149.16.104" \
   https://app.0xapogee.com/api/v1/health/live
 ```
 
-If this returns 200, the platform is up but the TLS certificate presented to Cloudflare is invalid. If it fails, there may be a deeper infrastructure problem.
+Interpreting the result:
+
+- **200 OK** — origin is up and its certificate is valid; the problem is at the Cloudflare layer (see Section 3).
+- **TLS/certificate error** — the origin certificate is invalid or expired. This is the Cloudflare 526 cause; renew/repair the origin cert.
+- **Connection failure** — deeper infrastructure problem (Gateway, backend service, or pods).
+
+> **Do not add `-k`/`--insecure` to this command.** It suppresses the exact certificate error this
+> step is meant to surface, turning a diagnostic into a false "everything is fine."
+
+> **Note:** reaching the origin directly is a *diagnostic*, not a supported access path. The origin
+> should refuse requests that do not arrive via Cloudflare; hardening the load balancer with Cloud
+> Armor so direct-IP traffic is rejected is tracked separately (ADV-38).
 
 ---
 
