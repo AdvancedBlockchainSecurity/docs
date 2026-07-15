@@ -40,7 +40,7 @@ kubectl get gateway -n ingress-prod
 kubectl exec -n admin-portal-prod deploy/admin-portal -- wget -q -O /dev/null --timeout=5 http://localhost:3000/
 
 # 7. External HTTPS
-curl -sk -o /dev/null -w "HTTP %{http_code}\n" "https://admin.0xapogee.com/"
+curl -s -o /dev/null -w "HTTP %{http_code}\n" "https://admin.0xapogee.com/"
 
 # 8. Version sync
 grep '"version"' blocksecops-admin-portal/package.json

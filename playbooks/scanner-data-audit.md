@@ -140,7 +140,7 @@ WHERE v.id IS NULL;
 api-service fetches version/developer metadata from tool-integration at runtime (5-minute TTL cache). The API response should always reflect the current tool-integration state without requiring a pod restart or ConfigMap sync.
 
 ```bash
-curl -sk "https://app.0xapogee.com/api/v1/scanners" \
+curl -s "https://app.0xapogee.com/api/v1/scanners" \
   -H "Authorization: Bearer $TOKEN" | jq '[.scanners[] | {id, version}]'
 ```
 
@@ -190,7 +190,7 @@ ORDER BY scanner_id;
 
 ```bash
 # Via API endpoint
-curl -sk -X POST "https://app.0xapogee.com/api/v1/deduplication/maintenance/run-full-backfill" \
+curl -s -X POST "https://app.0xapogee.com/api/v1/deduplication/maintenance/run-full-backfill" \
   -H "Authorization: Bearer $TOKEN" | jq '.'
 ```
 
@@ -228,7 +228,7 @@ SELECT id, '$HASHED', '10.244.0.1', true, NOW(), NOW() + INTERVAL '4 hours', NOW
 FROM users WHERE email = '<ADMIN_EMAIL>';"
 
 # 3. Verify
-curl -sk 'https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit' \
+curl -s 'https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit' \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Admin-Session: $RAW_TOKEN" | jq '.total_unmapped'
 ```
@@ -244,7 +244,7 @@ curl -sk 'https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit' \
 **Via Admin API (recommended):**
 
 ```bash
-curl -sk "https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit?limit=100" \
+curl -s "https://app.0xapogee.com/api/v1/admin/patterns/mappings/audit?limit=100" \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Admin-Session: $RAW_TOKEN" | jq '.unmapped[] | "\(.scanner_id) / \(.detector_id): \(.finding_count) findings"' -r
 ```
@@ -445,14 +445,14 @@ WHERE critical_count != (SELECT COUNT(*) FROM vulnerabilities WHERE scan_id = sc
 ### 8.1 Scanner List
 
 ```bash
-curl -sk "https://app.0xapogee.com/api/v1/scanners" \
+curl -s "https://app.0xapogee.com/api/v1/scanners" \
   -H "Authorization: Bearer $TOKEN" | jq '{count: (.scanners | length), ids: [.scanners[].id]}'
 ```
 
 ### 8.2 Scanner Effectiveness
 
 ```bash
-curl -sk "https://app.0xapogee.com/api/v1/analytics/scanner-effectiveness" \
+curl -s "https://app.0xapogee.com/api/v1/analytics/scanner-effectiveness" \
   -H "Authorization: Bearer $TOKEN" | \
   jq '.scanners[] | {scanner_id, total_findings, unique_findings, overlap_rate, false_positive_rate}'
 ```
@@ -465,11 +465,11 @@ curl -sk "https://app.0xapogee.com/api/v1/analytics/scanner-effectiveness" \
 
 ```bash
 # Valid severity filter
-curl -sk "https://app.0xapogee.com/api/v1/deduplication/groups?severity=high" \
+curl -s "https://app.0xapogee.com/api/v1/deduplication/groups?severity=high" \
   -H "Authorization: Bearer $TOKEN" | jq '{total: .total}'
 
 # Invalid severity should return 422
-curl -sk "https://app.0xapogee.com/api/v1/deduplication/groups?severity=info" \
+curl -s "https://app.0xapogee.com/api/v1/deduplication/groups?severity=info" \
   -H "Authorization: Bearer $TOKEN" | jq '.detail'
 ```
 

@@ -117,7 +117,7 @@ openssl s_client -connect app.0xapogee.com:443 -tls1_3 < /dev/null 2>&1 | grep -
 
 **Command:**
 ```bash
-curl -k https://app.0xapogee.com --tlsv1.2 -I | head -5
+curl https://app.0xapogee.com --tlsv1.2 -I | head -5
 ```
 
 **Expected Result:**
@@ -141,7 +141,7 @@ curl -k https://app.0xapogee.com --tlsv1.2 -I | head -5
 
 **Command:**
 ```bash
-curl -k https://app.0xapogee.com/api/v1/health/live --tlsv1.2 -H "Content-Type: application/json" | jq '.status'
+curl https://app.0xapogee.com/api/v1/health/live --tlsv1.2 -H "Content-Type: application/json" | jq '.status'
 ```
 
 **Expected Result:**

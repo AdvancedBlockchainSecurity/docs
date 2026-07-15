@@ -46,7 +46,7 @@ The api-service picks up the new version automatically within 5 minutes (no rest
 
 ```bash
 # Check tool-integration reports the new version
-curl -sk https://app.0xapogee.com/api/v1/scanners \
+curl -s https://app.0xapogee.com/api/v1/scanners \
   -H "Authorization: Bearer $TOKEN" | jq '.scanners[] | select(.id == "soliditydefend") | {id, version}'
 ```
 
