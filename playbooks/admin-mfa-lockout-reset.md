@@ -193,13 +193,22 @@ The rate limit is IP-based and separate from the lockout. Wait 60 seconds for th
 
 ## Audit Logging
 
-Lockout resets are **not** automatically logged to admin_audit_logs. For compliance, manually document:
+> **REQUIRED — not optional.** Lockout resets are **not** automatically written to
+> `admin_audit_logs` by the application, so an MFA reset is invisible to the audit trail unless
+> you record it by hand. Disabling MFA on an admin account is a privileged security-control
+> change; an unlogged one is indistinguishable from an attacker resetting MFA to take over the
+> account. **Every reset performed via this playbook MUST have a corresponding audit entry.**
+>
+> The missing auto-audit-log is an application gap tracked separately — until it lands, the
+> manual entry below is the only record that exists.
 
-- Who requested the reset
+Record, for every reset:
+
+- Who requested the reset, and who performed it
 - When the reset was performed
-- Why the reset was needed
+- Why the reset was needed (and how the requester's identity was verified)
 
-Consider creating an audit entry:
+Create the audit entry:
 
 ```bash
 kubectl exec -n api-service-local deployment/api-service -- python -c "
@@ -293,6 +302,14 @@ After reset, the admin user must:
 4. Enter the 6-digit code to complete setup
 
 ### Bulk Reset After Key Rotation
+
+> **Last resort — this disables MFA on every admin account at once.** Use it only when the
+> encryption key has actually been rotated and admin secrets are provably undecryptable
+> (confirm with the decryption check above first). Between running this and each admin
+> completing re-enrolment, **no admin account has a second factor**, so it is a window in
+> which a stolen password alone is sufficient to log in. Prefer the single-account reset
+> above whenever the blast radius can be narrowed to specific users. Log the bulk reset per
+> the Audit Logging section, and confirm re-enrolment for every account listed in the output.
 
 If the encryption key was changed and ALL admin MFA secrets are invalid:
 
